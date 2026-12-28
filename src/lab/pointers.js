@@ -1,0 +1,8 @@
+// Pictures of a mouse and of a hand, used wherever the game shows how to do something.
+const ink = 'stroke="#27251F" stroke-linejoin="round" stroke-linecap="round"';
+// on: 'left' | 'right' | 'wheel' - the part to press. (x, y) is the top middle.
+export const mouse = (x, y, on = 'left', s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><rect x="-17" y="0" width="34" height="50" rx="17" fill="#fff"/>${on === 'left' ? '<path d="M-17 20V17A17 17 0 010 0V20Z" fill="#00A3E0"/>' : on === 'right' ? '<path d="M17 20V17A17 17 0 000 0V20Z" fill="#00A3E0"/>' : ''}<path d="M-17 20H17M0 0V20" fill="none" ${ink} stroke-width="2.500"/><rect x="-4" y="7" width="8" height="15" rx="4" fill="${on === 'wheel' ? '#00A3E0' : '#fff'}" ${ink} stroke-width="2.500"/><rect x="-17" y="0" width="34" height="50" rx="17" fill="none" ${ink} stroke-width="3"/></g>`;
+// The tip of the finger is at (x, y).
+export const hand = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${2.3 * s}) translate(-8,-2)"><path d="M6 14.500V4a2 2 0 014 0V9a2 2 0 014 0V10a2 2 0 014 0v1a2 2 0 014 0v3a8 8 0 01-8 8h-2c-2.800 0-4.500-.860-5.990-2.340l-3.600-3.600a2 2 0 012.830-2.820z" fill="#FFE3C2" ${ink} stroke-width="1.300"/><path d="M10 9v3M14 10v2M18 11v1.500" fill="none" ${ink} stroke-width="1.300"/></g>`;
+export const arrow = (d, color = '#8F66EA', w = 5) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>`;
+export const tip = '<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.600" markerHeight="3.600" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8F66EA"/></marker></defs>';

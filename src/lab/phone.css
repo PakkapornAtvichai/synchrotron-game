@@ -1,0 +1,149 @@
+/* Phones in landscape. The layer is about 1125 x 520 instead of 1440 x 810, so
+   buttons and text come out half as big again; here the screens are re-arranged
+   to fit it. */
+/* The notch and home bar in layer pixels. main.js sets --sl and --sr, and --el and --er for
+   the corners, which reach out beside the notch. */
+.phone #ui { --sb: calc(var(--safe-bottom) / var(--scale)); }
+.phone #cap { padding-left: var(--sl); }
+.phone .frame { left: var(--sl); top: 0; width: calc(100% - var(--sl) - var(--sr)); height: calc(100% - var(--sb)); margin: 0; }
+.phone .topright { right: calc(18px + var(--er)); top: 16px; gap: 16px; }
+.phone .head { left: calc(18px + var(--el)); top: 16px; }
+.phone .head h1 { font-size: 28px; }
+.phone .mascot { left: auto; right: calc(6px + var(--er)); bottom: var(--sb); scale: .7; transform-origin: 100% 100%; }
+.phone .bubble { display: none; }
+
+/* title */
+.phone .titlebox { left: 40px; top: 40px; width: 440px; }
+.phone .titlebox h1 { font-size: 50px; }
+.phone .titlebox .stack { width: 440px; margin-top: 26px; flex-direction: row; flex-wrap: wrap; gap: 20px 16px; }
+.phone .titlebox .stack .btn { flex: 1 1 200px; min-height: 62px; padding: 0 14px; }
+.phone .titlebox .stack .btn.xl { flex-basis: 100%; min-height: 76px; }
+
+/* story: the picture above, the words along the bottom */
+.phone .s-story .art { width: 1180px; height: 664px; left: calc(50% - 590px); top: -76px; }
+.phone .storybox { left: 40px; right: 40px; width: auto; top: auto; bottom: 34px; padding: 14px 26px; }
+.phone .storybox .crop.static { zoom: .8; }
+.phone .dots { top: auto; bottom: 8px; }
+
+/* map and level ring: the drawing and the buttons on it move together */
+.phone .stage { position: absolute; width: 1440px; height: 810px; left: 0; top: 0; transform-origin: 0 0; }
+.phone .s-world .stage { left: calc(50% - 562px); transform: translate(27px, -4px) scale(.64); }
+.phone .modtag { scale: 1.25; }
+.phone .s-world .mascot { right: auto; left: calc(6px + var(--el)); transform-origin: 0 100%; }
+.phone .modcard { left: calc(134px + var(--el) - var(--sl)); right: calc(18px + var(--er) - var(--sr)); width: auto; top: auto; bottom: 12px; height: 104px; padding: 6px 30px; }
+.phone .modcard .kicker { display: none; }
+.phone .modcard h2 { font-size: 26px; margin: 0; }
+.phone .modcard p { font-size: 17px; line-height: 1.4; }
+.phone .s-ring .stage { transform: translate(-80px, -40px) scale(.76); }
+.phone .node { scale: 1.1; }
+.phone .nodestars { translate: 0 7px; }
+.phone .pickcard { left: auto; right: 18px; top: 96px; width: 430px; height: 406px; padding: 22px 30px; gap: 8px; }
+.phone .pickcard h2 { font-size: 32px; }
+.phone .learn { padding-top: 10px; margin: 0; }
+.phone .pickcard .btn.xl { min-height: 72px; }
+.phone .s-ring .mascot { right: auto; left: calc(6px + var(--el)); transform-origin: 0 100%; }
+
+/* play: the control band on the left, Saeng Ja and the speech under it, the dock on
+   the right with the speed of the picture above it, the view buttons under the top bar. */
+.phone .toplevel { left: calc(18px + var(--el)); top: 18px; }
+.phone .mission { left: calc(98px + var(--el)); top: 10px; }
+.phone #play .topright { top: 16px; }
+.phone #play .bottomright { right: calc(18px + var(--er)); top: 96px; bottom: auto; gap: 16px; }
+.phone #recenter { right: calc(258px + var(--er)); top: 96px; bottom: auto; }
+.phone #play:has(#phys:not([hidden])) #recenter { right: calc(258px + var(--er)); }
+.phone .dock { left: auto; right: calc(18px + var(--er)); width: auto; margin: 0; bottom: calc(14px + var(--sb)); padding: 0 30px 0 14px; }
+.phone .slow { left: auto; right: calc(18px + var(--er)); translate: none; bottom: calc(126px + var(--sb)); }
+.phone #play:has(#phys:not([hidden])) .slow { visibility: hidden; }
+.phone .firebase { left: auto; right: calc(313px + var(--er)); margin: 0; bottom: calc(6px + var(--sb)); width: 140px; height: 140px; }
+.phone #fire { left: auto; right: calc(324px + var(--er)); margin: 0; bottom: calc(17px + var(--sb)); width: 118px; height: 118px; }
+.phone .tools { gap: 16px; width: 256px; justify-content: space-between; margin-left: 162px; } /* The fire button stands in the gap. */
+.phone .tool { min-width: 72px; }
+.phone .tool .btn { width: 60px; height: 60px; }
+.phone .tray { position: static; translate: none; padding-right: 10px; }
+.phone .tray:not(.fixed) { min-width: 186px; }
+.phone #play .mascot { right: auto; left: calc(6px + var(--el)); bottom: var(--sb); scale: .62; transform-origin: 0 100%; }
+.phone #play .bubble { display: block; left: calc(118px + var(--el)); bottom: calc(22px + var(--sb)); width: max-content; max-width: 290px; padding: 8px 16px; }
+.phone #play .bubble:empty { display: none; }
+.phone #phys { right: max(18px + var(--er), var(--sr)); top: 172px; bottom: auto; width: 288px; padding: 10px 20px; }
+.phone #phys .formula { font-size: 23px; }
+.phone #phys dl { margin: 2px 0; font-size: 17px; line-height: 1.4; }
+.phone #phys p { font-size: 15px; line-height: 1.4; }
+/* Saeng Ja stands to the left of what she says: the tail points at her. */
+.phone .bubble, .phone .modcard { border-radius: 24px; }
+.phone .bubble::before, .phone .modcard::before { content: ''; position: absolute; left: -11px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: var(--card); border: solid var(--line); border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; rotate: 45deg; }
+
+/* step 1 done: the banner stands over the dock */
+.phone .stagecard { left: auto; right: calc(18px + var(--er)); translate: none; bottom: calc(154px + var(--sb)); gap: 16px; padding: 10px 20px 10px 14px; }
+.phone .stagecard .aim { width: 62px; height: 62px; }
+.phone .stagecard h2 { font-size: 23px; }
+.phone .stagecard .go { gap: 6px; }
+.phone .stagecard .btn.big { min-height: 60px; font-size: 20px; }
+.phone .stagecard .more { min-height: 34px; }
+
+/* win card */
+.phone .wincard { right: calc(18px + var(--sr)); width: 430px; height: 500px; margin-top: -252px; padding: 10px 24px 20px; gap: 8px; }
+.phone .wincard .stars svg { width: 54px; height: 54px; }
+.phone .wincard h1 { font-size: 27px; }
+.phone .wincard .soft { padding: 8px 14px; font-size: 17px; line-height: 1.4; }
+.phone .wincard p { font-size: 17px; line-height: 1.4; }
+.phone .wincard .btn.xl { min-height: 66px; font-size: 24px; }
+.phone .wincard .pair .btn { min-height: 60px; }
+.phone .wincard .pair { gap: 16px; margin-top: 8px; }
+
+/* notebook: the rows have the right column to themselves; the law stands by the button. */
+.phone .bookart { left: 18px; top: 96px; width: calc(50% - 28px); height: 410px; }
+.phone .booktable { left: calc(50% + 10px); right: 18px; width: auto; top: 96px; height: 320px; padding: 12px 18px; gap: 8px; overflow: auto; }
+.phone .booktable td { padding-top: 8px; padding-bottom: 8px; }
+.phone .booktable .law, .phone .booktable .rule, .phone .booktable .note[data-long] { display: none; }
+.phone .s-book .bottomright { left: calc(50% + 10px + (var(--sl) - var(--sr)) / 2); right: calc(18px + var(--sr)); bottom: calc(17px + var(--sb)); justify-content: space-between; align-items: center; }
+.phone .lawchip { display: block; min-width: 0; line-height: 1.35; }
+.phone .lawchip b { display: block; font-size: 23px; font-weight: 600; white-space: nowrap; }
+.phone .lawchip small { display: block; font-size: 15px; color: var(--sub); }
+.phone .seg button { min-height: 58px; }
+
+/* dialogs */
+.phone .dialog { padding: 14px 28px 22px; gap: 14px; max-height: 508px; }
+.phone .setgrid { min-height: 300px; gap: 24px; }
+.phone .setgrid nav { gap: 2px; }
+.phone .setgrid nav button { min-height: 58px; }
+.phone .pane { padding: 12px 24px; gap: 4px; }
+.phone .foot .btn { min-height: 56px; }
+.phone .switch { scale: 1.2; margin-right: 8px; }
+.phone .vol { min-height: 62px; }
+.phone .vol input { height: 58px; }
+.phone .steps svg { height: 80px; }
+.phone .steps > div { padding: 12px 16px; }
+.phone .dialog .keys { display: none; }
+
+/* Tablets keep the computer's layout, with the smaller buttons made finger-sized. */
+@media (pointer: coarse) {
+  :root:not(.phone) .tool .btn { width: 58px; height: 58px; }
+  :root:not(.phone) #phys { bottom: 142px; }
+  :root:not(.phone) #play:has(#phys:not([hidden])) #recenter { bottom: 142px; }
+}
+
+/* the dashed line's switch joins the row; the steps of a level stand right of the band */
+.phone #play .bottomright [data-act="line"] { position: static; padding: 0 17px; }
+/* The name would cover the target of level 2, so here the dashes stand alone. */
+.phone #play .bottomright [data-act="line"] span { display: none; }
+.phone #play #recenter { right: calc(334px + var(--er)); }
+.phone #play #phys { bottom: auto; }
+.phone #stages { left: calc(190px + var(--el)); top: 100px; flex-direction: column; gap: 6px; }
+/* the bottom left corner is free here, and the table needs all the height there is */
+.phone #coach { left: calc(14px + var(--el)); bottom: calc(24px + var(--sb)); translate: none; max-width: 432px; gap: 10px; }
+.phone #coach p { font-size: 21px; white-space: normal; }
+.phone #coach:has(.btn) { flex-wrap: wrap; padding: 8px 16px; gap: 6px 10px; } .phone #coach:has(.btn) p { flex: 1 0 100%; max-width: none; font-size: 17px; }
+.phone #coach:has(.btn) .face { display: none; }
+.phone .quiet { padding: 14px 4px 14px 14px; }
+.phone .dialog:has(.helpseg) { padding: 12px 24px 16px; gap: 10px; }
+.phone .helpseg { top: 12px; } .phone .helpseg button { min-height: 50px; }
+.phone .dialog:has(.helpseg) .steps > div { padding: 8px 14px; font-size: 16px; line-height: 1.35; }
+.phone .dialog:has(.helpseg) .steps b { margin-top: 2px; font-size: 19px; }
+.phone .more section { padding: 6px 12px; }
+.phone .more svg { height: 66px; }
+.phone .helpfoot .btn { min-height: 56px; }
+
+.phone .tools .tool:has([data-act="line"]) { display: none; }
+.phone .dock, .phone .dock.bare { width: auto; margin: 0; }
+.phone .ringpart { width: 60px; height: 60px; margin: -4px 0; }
+.phone .dock.bare { padding-left: 0; } .phone .dock.bare .tools { margin-left: 128px; }
