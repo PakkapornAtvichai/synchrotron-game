@@ -19,8 +19,19 @@ const MAX_EL = 1.45;
 // Levels whose beam arrives from the left start with the camera turned towards the
 // gun, so that the face of the sign shows. In level 3 it shows anyway.
 const START_SPIN = { 1: -0.7, 2: -0.7, 4: -0.7 };
+// A phone's screen is wide and low: turned less, the path lies along it.
+const START_SPIN_LOW = { 1: -0.5, 2: -0.5, 4: -0.5 };
 export const SHOT_SPEED = { target: 6.5, ring: 11 }; // Metres of path per second on screen.
-const TRAILS = 4;
+const SHADOWS = 2; // Earlier shots that stay on the table.
+
+// Whether the magnets still stand as they did for this shot.
+const setting = (mags) => JSON.stringify(mags.map((m) => [m.x, m.z, m.angle, m.B]));
+export const sameSetting = (shot, mags) => setting(shot.magnets) === setting(mags.filter((m) => m.seated !== false));
+// Oldest first. Age 0 is the shot just fired; 1 and 2 are the shadows before it.
+export function trailsOf(shots, fresh, shadows = SHADOWS) {
+  const newest = fresh ? 0 : 1, count = shadows + 1 - newest;
+  return shots.slice(Math.max(0, shots.length - count)).map((shot, i, all) => ({ shot, age: all.length - 1 - i + newest }));
+}
 const RING_FRAME = { minX: -6.2, maxX: 6.2, minZ: -6, maxZ: 8.6 };
 // The table of level 4 as drawn: it ends below the level's name.
 const RING_TABLE = { minX: -7.5, maxX: 7.5, minZ: -6.3, maxZ: 8.9 };
@@ -84,6 +95,7 @@ export class Board {
     this.spin = this.tilt = 0;
     this.pan = { x: 0, z: 0 };
     this.pads = { left: 40, right: 40, top: 120, bottom: 150 };
+    this.close = false; // On phones: fill the screen with what is on the table, not the whole table.
     this.dragged = false; // The player is turning the view.
     this.running = false;
     this.last = 0;
@@ -384,32 +396,33 @@ export class Board {
 
   finishFlips() { for (const m of this.magnets.values()) m.finish(); }
 
-  // Earlier shots stay on the table, fading with age.
+  // The shot just fired is drawn solid while the magnets still stand as they did for it.
+  // Before it, only the last two fired shots stay, as faint shadows. They make way for
+  // the beam while it flies. Round the ring every shot takes
+  // nearly the same way, so shadows would only hide the guide line: level 4 has none.
   setTrails(session) {
-    const flying = session.phase === 'fly';
+    const flying = session.phase === 'fly', over = session.phase === 'win' || session.phase === 'stage';
     const shots = session.shots.filter((s) => s.stage === session.stage);
-    const latest = shots.at(-1);
-    const key = `${session.stage}:${latest?.no ?? 0}:${flying}:${session.phase}`;
+    const fresh = !flying && !!shots.length && sameSetting(shots.at(-1), session.mags);
+    const key = `${session.stage}:${shots.at(-1)?.no ?? 0}:${fresh}:${session.phase}`;
     if (key === this.trailKey && this.trails.length) return;
     this.trailKey = key;
     for (const t of this.trails) for (const l of t.lines) { l.removeFromParent(); l.geometry.dispose(); l.material.dispose(); }
-    const past = session.phase === 'win' || session.phase === 'stage' ? [] : shots.slice(-TRAILS);
-    this.trails = past.map((shot, i) => {
-      const age = past.length - 1 - i, newest = age === 0 && !flying;
-      const color = newest ? (shot.kind === 'win' ? this.palette.blue : this.palette.red) : mix(this.palette.trail, this.palette.table, Math.min(0.6, age * 0.2));
-      const solid = line(color, newest ? 6 : 4, newest ? {} : { dashed: true, dashSize: 0.14, gapSize: 0.13 });
-      const through = line(mix(color, this.palette.yoke, 0.5), newest ? 5 : 3, BEHIND);
+    this.trails = over || flying ? [] : trailsOf(shots, fresh, this.level.goalType === 'ring' ? 0 : SHADOWS).map(({ shot, age }) => {
+      const current = age === 0;
+      const color = current ? (shot.kind === 'win' ? this.palette.blue : this.palette.red) : mix(this.palette.guide, this.palette.table, age === 1 ? 0.5 : 0.76);
+      const solid = line(color, current ? 6 : 8 - age), through = line(mix(color, this.palette.yoke, 0.5), current ? 5 : 4, BEHIND);
       const lines = [solid, through];
       for (const l of lines) { setLine(l, shot.pts, BEAM_Y - 0.01 * age + (l === through ? 0.03 : 0)); this.beamGroup.add(l); }
-      if (newest) {
+      if (current) {
         const shade = line(mix(this.palette.shadow, this.palette.table, 0.85), 7);
         setLine(shade, shot.pts, 0.012);
         this.beamGroup.add(shade);
         lines.push(shade);
       }
-      return { shot, lines };
+      return { shot, age, lines };
     });
-    if (!flying && session.phase !== 'win' && session.phase !== 'stage') this.hideLive();
+    if (!flying && !over) this.hideLive();
   }
 
   hideLive() {
@@ -491,7 +504,7 @@ export class Board {
     this.view = view;
     this.resetView();
   }
-  get startSpin() { return this.view === '3d' && !this.titleRing ? START_SPIN[this.level?.id] ?? 0 : 0; }
+  get startSpin() { return this.view === '3d' && !this.titleRing ? (this.close ? START_SPIN_LOW : START_SPIN)[this.level?.id] ?? 0 : 0; }
   resetView() { this.zoomBy = 1; this.spin = this.startSpin; this.tilt = 0; this.pan = { x: 0, z: 0 }; }
   // Has the player moved the view away from where the level starts?
   get viewMoved() {
@@ -520,6 +533,19 @@ export class Board {
     this.snapCamera = true;
   }
 
+  // Everything the player has to see, as seen along the view: its middle and half its size.
+  closeUp(ca, sa, se) {
+    const { start, target, obstacles, girders, preplaced } = this.level, u = [], v = [];
+    const add = (x, z, r) => { const a = x * ca - z * sa, b = (x * sa + z * ca) * se; u.push(a - r, a + r); v.push(b - r - 0.4, b + r); };
+    add(start.x, start.z, 0.8);
+    if (target) add(target.x, target.z, 0.9);
+    if (this.injection) add(...this.injection[0], 0.8);
+    for (const o of [...obstacles, ...girders, ...preplaced]) add(o.x, o.z, Math.max(o.length, o.width) / 2);
+    const mid = (list) => (Math.min(...list) + Math.max(...list)) / 2, half = (list) => (Math.max(...list) - Math.min(...list)) / 2;
+    const a = mid(u), b = mid(v) / se;
+    return { cx: a * ca + b * sa, cz: b * ca - a * sa, w: half(u), h: half(v) };
+  }
+
   // Fit the whole table into the free area between the panels.
   updateCamera(dt) {
     // The ring's table reaches far beyond the ring; it may run off the screen.
@@ -531,13 +557,14 @@ export class Board {
     p.el += (goal.el + (this.titleRing ? 0 : this.tilt) - p.el) * k;
     const pads = Object.fromEntries(Object.entries(this.pads).map(([key, v]) => [key, v * scale]));
     const freeW = width - pads.left - pads.right, freeH = height - pads.top - pads.bottom;
-    const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
+    let cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
     const ca = Math.cos(p.az), sa = Math.sin(p.az), se = Math.sin(p.el);
     let w = 0, h = 0;
     for (const x of [b.minX - 0.4, b.maxX + 0.4]) for (const z of [b.minZ - 0.4, b.maxZ + 0.4]) {
       w = Math.max(w, Math.abs((x - cx) * ca - (z - cz) * sa));
       h = Math.max(h, Math.abs(((x - cx) * sa + (z - cz) * ca) * se));
     }
+    if (this.close && this.view === '3d' && !this.titleRing) ({ cx, cz, w, h } = this.closeUp(ca, sa, se));
     const zoom = Math.min(freeW / (2 * w), freeH / (2 * h + 0.7)) * this.zoomBy;
     p.zoom += (zoom - p.zoom) * k;
     this.moving = Math.abs(goal.el + this.tilt - p.el) > 0.004 || Math.abs(goal.az + this.spin - p.az) > 0.004 || Math.abs(zoom / p.zoom - 1) > 0.004;

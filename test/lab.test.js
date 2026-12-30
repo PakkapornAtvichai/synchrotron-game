@@ -5,6 +5,7 @@ import { predictExperiment } from '../src/experiment-simulation.js';
 import { simConfig } from '../src/levels.js';
 import { flipEase, flipLift, flipTarget } from '../src/lab/flip.js';
 import { compareShots, flyShot } from '../src/lab/shots.js';
+import { sameSetting, trailsOf } from '../src/lab/board.js';
 import { PlaySession } from '../src/lab/session.js';
 import { ANSWERS, SPOT, STARTERS, coachStep, toolsFor } from '../src/lab/coach.js';
 import { REACH, around, bandSize, chooseSide, depth, dockedAt, dockedWidth, fieldAt, footprint, freeAngle, knobAngle, plusSign } from '../src/lab/crescent.js';
@@ -514,5 +515,32 @@ describe('help for new players', () => {
     expect(toolsFor(1, none)).toEqual([]);
     expect(toolsFor(2, none)).toEqual(['undo', 'reset']);
     expect(toolsFor(1, { stars: { 4: 1 }, coached: {} })).toHaveLength(9);
+  });
+});
+
+describe('earlier shots on the table', () => {
+  const shots = [1, 2, 3, 4].map((no) => ({ no, magnets: [{ x: 0, z: 0, angle: 0, B: no / 10 }] }));
+  const seen = (fresh, list = shots) => trailsOf(list, fresh).map(({ shot, age }) => [shot.no, age]);
+
+  it('keeps the shot just fired and two shadows before it', () => {
+    expect(seen(true)).toEqual([[2, 2], [3, 1], [4, 0]]);
+    expect(seen(true, shots.slice(0, 1))).toEqual([[1, 0]]);
+  });
+
+  it('turns the last two shots into shadows once the magnets change', () => {
+    expect(seen(false)).toEqual([[3, 2], [4, 1]]);
+    expect(seen(false, [])).toEqual([]);
+  });
+
+  it('keeps only the shot just fired where shadows are left out', () => {
+    expect(trailsOf(shots, true, 0).map((s) => s.shot.no)).toEqual([4]);
+    expect(trailsOf(shots, false, 0)).toEqual([]);
+  });
+
+  it('counts a shot as just fired only while the magnets stand as they did', () => {
+    const mags = [{ x: 0, z: 0, angle: 0, B: 0.4 }];
+    expect(sameSetting(shots[3], mags)).toBe(true);
+    expect(sameSetting(shots[3], [{ ...mags[0], B: 0.41 }])).toBe(false);
+    expect(sameSetting(shots[3], [...mags, { x: 3, z: 0, angle: 0, B: 0, seated: false }])).toBe(true);
   });
 });

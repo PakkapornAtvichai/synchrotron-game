@@ -16,7 +16,7 @@ export const LEVEL_TEXT = {
     hints: [
       ['B แรงขึ้น วงโค้งจะแคบลง ลำจึงเลี้ยวมากขึ้น', 'More B means a tighter curve, so the beam turns more.'],
       ['เครื่องหมาย + กับ − ทำให้ลำเลี้ยวคนละทาง และแม่เหล็กจะพลิกด้วย', 'Plus and minus bend the beam opposite ways, and the magnet turns over.'],
-      ['ดูรอยยิงเก่าสองเส้นที่คร่อมเป้า ค่าที่ใช่อยู่ระหว่างสองค่านั้น', 'Find two old trails on either side of the target. The right value lies between them.'],
+      ['ถ้าครั้งหนึ่งเลยไปซ้าย อีกครั้งเลยไปขวา ค่าที่ใช่อยู่ระหว่างสองค่านั้น', 'One shot passed left and another right? The right value lies between those two.'],
     ],
   },
   2: {
@@ -52,9 +52,9 @@ export const LEVEL_TEXT = {
     goal: ['วางแม่เหล็ก 8 ตัวให้ลำวนกลับมาที่เดิม', 'Place 8 magnets so the beam comes back around'],
     learn: ['เลี้ยว 45° แปดครั้ง ครบ 360° พอดี', 'Eight 45° turns make a full 360°'],
     found: ['แม่เหล็กแปดตัว ตัวละ 45° พาลำวนครบวงและกลับมาทิศเดิม', 'Eight magnets of 45° each bring the beam all the way round.'],
-    note: ['แม่เหล็กทุกตัวต้องแรงเท่ากัน ผิดนิดเดียวต่อตัวจะสะสมแปดเท่าเมื่อครบวง', 'Every magnet needs the same B. A small error in each adds up eight times.'],
+    note: ['เลี้ยวรวมต้องครบ 360° ง่ายที่สุดคือตั้งทุกตัวให้เท่ากัน วงแหวนจริงก็มักจ่ายไฟแม่เหล็กชุดนี้จากแหล่งเดียวกัน', 'The turns must add up to 360°. The easiest way is to set every magnet the same; real rings often power such a set of magnets from one supply.'],
     hints: [
-      ['แม่เหล็กทั้ง 8 ตัวต้องแรงเท่ากัน เปิดปุ่ม "ปรับพร้อมกัน" ไว้', 'All 8 magnets need the same strength. Keep "Set together" on.'],
+      ['ง่ายที่สุดคือเปิดปุ่ม "ปรับพร้อมกัน" ไว้ ให้ทั้ง 8 ตัวแรงเท่ากัน', 'The easiest way is to keep "Set together" on, so all 8 magnets match.'],
       ['แม่เหล็กแต่ละตัวต้องเลี้ยวลำ 45° ดูว่ารวมแล้วเลี้ยวไปกี่องศาหลังยิง', 'Each magnet must turn the beam 45°. Check the total turn after each shot.'],
       ['แม่เหล็กยาว 2 m เลี้ยว 45° ได้เมื่อ ρ ใกล้ 2.6 m ลองราว 1.55 T', 'A 2 m magnet turns 45° when ρ is about 2.6 m. Try about 1.55 T.'],
     ],

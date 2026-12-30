@@ -20,7 +20,7 @@
 .phone .titlebox .stack .btn.xl { flex-basis: 100%; min-height: 76px; }
 
 /* story: the picture above, the words along the bottom */
-.phone .s-story .art { width: 1180px; height: 664px; left: calc(50% - 590px); top: -76px; }
+.phone .s-story .art { width: 1000px; height: 562px; left: calc(50% - 500px); top: -48px; }
 .phone .storybox { left: 40px; right: 40px; width: auto; top: auto; bottom: 34px; padding: 14px 26px; }
 .phone .storybox .crop.static { zoom: .8; }
 .phone .dots { top: auto; bottom: 8px; }
@@ -147,3 +147,14 @@
 .phone .dock, .phone .dock.bare { width: auto; margin: 0; }
 .phone .ringpart { width: 60px; height: 60px; margin: -4px 0; }
 .phone .dock.bare { padding-left: 0; } .phone .dock.bare .tools { margin-left: 128px; }
+
+/* Lessons bring the buttons in one by one: the bar closes up and the fire button moves
+   out to the corner, so the table keeps the room. */
+.phone #play:not([data-tools~="speed"]) { --less: 88px; }
+.phone #play:not([data-tools~="undo"]) { --less: 292px; }
+.phone .tools { width: calc(256px - var(--less, 0px)); }
+.phone .firebase { right: calc(313px - var(--less, 0px) + var(--er)); }
+.phone #fire { right: calc(324px - var(--less, 0px) + var(--er)); }
+/* The way back to the first view stands beside whatever view buttons there are. */
+.phone #play:not([data-tools~="phys"]) #recenter { right: calc(114px + var(--er)); }
+.phone #play:not([data-tools~="line"]) #recenter { right: calc(18px + var(--er)); }

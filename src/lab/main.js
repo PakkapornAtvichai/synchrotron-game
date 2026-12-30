@@ -10,6 +10,7 @@ import { flyShot } from './shots.js';
 import { REACH, around, bandSize, chooseSide, depth, dockedAt, dockedWidth, fieldAt, footprint, freeAngle, knobAngle, plusSign } from './crescent.js';
 import { createScreens } from './screens.js';
 import { createSound } from './sound.js';
+import { endZoom, zoomIn, zoomOut } from './zoom.js';
 import { keepShots, loadStore, notebookEntry, saveStore } from './store.js';
 import { COACH, LEVEL_TEXT, STORY } from './text.js';
 import { ANSWERS, STARTERS, coachStep, toolsFor } from './coach.js';
@@ -68,6 +69,7 @@ function layout() {
   ui.style.height = `${layer.h}px`;
   ui.style.transform = `scale(${scale})`;
   ui.style.setProperty('--scale', scale);
+  if (board.close !== small) { board.close = small; if (board.level) board.resetView(); }
   board.resize(innerWidth, innerHeight, scale);
 }
 
@@ -116,9 +118,14 @@ function go(screen) {
   if (screen === 'ring' && state.screen === 'play' && session.phase === 'win') state.pick = nextLevel();
   if (screen === 'story') { state.story = 0; state.storyFrom = progress.seenStory ? state.screen : null; }
   if (screen === 'book' && state.screen !== 'book') { state.bookFrom = 'ring'; state.book = Math.min(4, state.pick); state.bookShot = null; }
+  if (screen === 'ring') state.mod = 1;
+  const from = state.screen;
   state.screen = screen;
   state.over = null;
-  render();
+  // The map and the level ring are one place: one grows into the other.
+  if (!calm() && from === 'world' && screen === 'ring') zoomIn(screenEl, render);
+  else if (!calm() && from === 'ring' && screen === 'world') zoomOut(screenEl, render);
+  else { endZoom(screenEl); render(); }
 }
 
 // The title page shows the ring that the four levels build.
@@ -182,7 +189,7 @@ function sayText() {
     return t('ปรับแรงแม่เหล็ก แล้วกดยิงดู', 'Set the magnets, then fire.');
   }
   if (last.kind === 'win' && !state.edited) return t('แม่เหล็กยังอยู่ที่เดิม ปรับอีกนิดให้ดีกว่านี้ได้', 'Your magnets are still here. Tune them to do even better.');
-  if (state.edited) return t('เปลี่ยนแล้ว ลองยิงเทียบกับรอยเดิมดู', 'Changed! Fire and compare it with the old trail.');
+  if (state.edited) return id === 4 ? t('เปลี่ยนแล้ว ลองยิงดู', 'Changed! Fire and see.') : t('เปลี่ยนแล้ว ลองยิงเทียบกับรอยเดิมดู', 'Changed! Fire and compare it with the old trail.');
   if (id === 1 && !last.magnets[0].B) return t('ลำพุ่งตรง เพราะแม่เหล็กยังไม่มีแรง เลื่อนแถบไปทาง + หรือ − ดู', 'It flew straight because the magnet is off. Slide towards + or −.');
   if (last.kind === 'angle') return t('ถึงเป้าแล้ว! แต่ต้องเข้าให้ตรงตามลูกศรสีฟ้าด้วย', 'You reached it! Now arrive along the blue arrows.');
   // Explained once; after that, closer or farther helps more.
@@ -324,8 +331,6 @@ function updatePlay() {
   const passes = lineOn() && preview.kind === 'win' && (phase === 'ready' || (phase === 'miss' && state.edited));
   $('pass').hidden = !passes;
   if (passes) $('pass').innerHTML = `${t('ผ่าน', 'Pass')}${preview.stars ? ` <b>${'★'.repeat(preview.stars)}<i>${'★'.repeat(3 - preview.stars)}</i></b>` : ''}`;
-  const trailShots = board.trails.map((tr) => tr.shot);
-  $('tags').innerHTML = flying || over ? '' : trailShots.map((s, i) => `<span class="${i === trailShots.length - 1 ? 'new' : ''}">${s.magnets.length > 1 ? `#${s.no}` : S.fieldText(s)}</span>`).join('');
   const b = document.querySelector('[data-act="view"]');
   b.textContent = settings.view === '3d' ? '2D' : '3D';
   const phys = $('phys');
@@ -470,21 +475,13 @@ function placeControls() {
     put(el, box.x, box.y);
     placed.push([box.x + w / 2, box.y + 20, w / 2]);
   }
-  [...$('tags').children].map((el, i) => ({ el, i })).reverse().forEach(({ el, i }) => {
-    const shot = board.trails[i]?.shot;
-    if (!shot) return;
-    let [x, y] = board.project(shot.end[0], BEAM_Y, shot.end[1]);
-    x = clamp(x, 60, layer.w - 60);
-    // On phones the row of view buttons reaches lower.
-    y = clamp(y + 26, coarse.matches && x > layer.w - 460 ? 176 : 130, layer.h - 190);
-    for (let n = 0; n < 8 && placed.some(([px, py, pw]) => Math.abs(px - x) < pw + 38 && Math.abs(py - y) < 32); n++) y += 32;
-    placed.push([x, y, 38]);
-    put(el, x - el.offsetWidth / 2, y - 14);
-  });
   if (!$('pass').hidden) {
     // In the empty middle of the ring, or beside the sign.
     const { target } = session.level, [x, y] = target ? board.project(target.x, BEAM_Y, target.z) : board.project(0, 0, 0), w = $('pass').offsetWidth;
-    if (target) put($('pass'), x + 34 + w > layer.w - 12 ? x - 34 - w : x + 34, y - 18); else put($('pass'), x - w / 2, y - 40);
+    // To the right of the sign, unless a button or the screen's edge is there.
+    const row = $('play').querySelector('.bottomright'), r = row.offsetWidth ? rectOf(row) : null;
+    const taken = x + 34 + w > layer.w - 12 || (r && x + 34 + w > r.x - 8 && y + 22 > r.y && y - 22 < r.y + r.h);
+    if (target) put($('pass'), taken ? x - 34 - w : x + 34, y - 18); else put($('pass'), x - w / 2, y - 40);
   }
   coach.place();
 }
@@ -745,8 +742,7 @@ const actions = {
     save();
     const back = state.storyFrom;
     state.storyFrom = null;
-    // The first time, play comes before maps and menus.
-    if (back) { state.screen = back; render(); } else if (Object.keys(progress.stars).length) go('world'); else openLevel(1);
+    if (back) { state.screen = back; render(); } else go('world');
   },
   lang: () => { settings.lang = settings.lang === 'th' ? 'en' : 'th'; settingsChanged(); },
   theme: () => { settings.theme = dark() ? 'light' : 'dark'; settingsChanged(); },
@@ -925,7 +921,20 @@ document.addEventListener('change', () => session?.settle());
 document.addEventListener('keyup', () => session?.settle());
 systemDark.addEventListener('change', () => { if (settings.theme === 'auto') { applyTheme(); render(); } });
 systemCalm.addEventListener('change', applyTheme);
-window.addEventListener('resize', () => { layout(); if (state.screen === 'title') showTitleRing(); });
+// Some phone browsers change the frame's size (turning the phone, hiding their bars)
+// without a resize event, which left the game drawn for the old size. So the board's own
+// box is watched as well.
+let sized = '';
+function fit() {
+  const size = `${innerWidth}x${innerHeight}`;
+  if (size === sized || !innerWidth || !innerHeight) return;
+  sized = size;
+  layout();
+  if (state.screen === 'title') showTitleRing();
+  if (state.screen === 'play') updatePlay();
+}
+window.addEventListener('resize', () => { sized = ''; fit(); });
+new ResizeObserver(fit).observe($('board'));
 
 layout();
 applyTheme();

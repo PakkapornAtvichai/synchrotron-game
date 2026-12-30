@@ -116,7 +116,7 @@ export function createScreens(ctx) {
   function world(mod, arriving) {
     const cx = 470, cy = 420, r = 170, by = cy - r, n = done(), full = n >= 4;
     const line = 'stroke-width="3" stroke-linejoin="round"';
-    let o = `<circle cx="${cx}" cy="${cy + 8}" r="${r}" fill="none" stroke="var(--shade)" stroke-width="66" opacity=".5"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--line)" stroke-width="62"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--card)" stroke-width="56"/>`;
+    let o = `<g data-hubart><circle cx="${cx}" cy="${cy + 8}" r="${r}" fill="none" stroke="var(--shade)" stroke-width="66" opacity=".5"/><circle data-hub cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--line)" stroke-width="62"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--card)" stroke-width="56"/>`;
     for (const id of [1, 2, 3, 4]) if (stars()[id]) o += `<path d="${arc(cx, cy, r, -112 + (id - 1) * 45, -68 + (id - 1) * 45)}" fill="none" stroke="var(--lime)" stroke-width="56"/>`;
     if (!full) o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--off)" stroke-width="4" stroke-dasharray="8 12"/>`;
     for (const i of range(8)) {
@@ -125,6 +125,7 @@ export function createScreens(ctx) {
     }
     if (full) o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#FFFFFF" stroke-width="13"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#0086C4" stroke-width="8"/>`;
     const off = 'stroke="var(--off)"', dim = 'fill="var(--track)"';
+    o += '</g><g data-away>';
     o += `<path class="${arriving ? 'arrive' : ''}" d="M${cx + 10} ${by}L800 ${by - 44}V${by + 44}Z" ${full ? 'fill="var(--photon)" fill-opacity=".7"' : dim} ${off} ${line}/>`;
     if (arriving && !ctx.calm()) {
       // One lap with the electrons, then straight on as light.
@@ -134,27 +135,28 @@ export function createScreens(ctx) {
     }
     o += `<rect x="812" y="${by - 44}" width="262" height="82" rx="22" ${dim} ${off} ${line}/>${[846, 1040].map((x) => `<rect x="${x - 9}" y="${by - 54}" width="18" height="102" rx="8" fill="var(--card)" ${off} ${line}/>`).join('')}${[910, 977].map((x) => `<rect x="${x - 15}" y="${by - 22}" width="30" height="38" rx="6" transform="rotate(28 ${x} ${by})" fill="var(--card)" ${off} ${line}/>`).join('')}`;
     o += `<rect x="1096" y="${by - 100}" width="286" height="144" rx="22" ${dim} ${off} ${line}/><rect x="1216" y="${by - 28}" width="30" height="50" rx="8" fill="var(--card)" ${off} ${line}/><path d="M1231 ${by + 22}V${by + 42}" ${off} stroke-width="4"/><rect x="1294" y="${by - 62}" width="62" height="80" rx="10" fill="var(--card)" ${off} ${line}/><path d="M1304 ${by + 2}l10-28 9 14 8-34 14 48" fill="none" ${off} ${line}/>`;
+    o += '</g>';
     const tags = [[1, cx - 90, cy - 32, t('วงแหวน', 'Ring')], [2, 690, 318, t('แสง', 'Light')], [3, 860, 318, t('ท่อลำแสง', 'Beamline')], [4, 1156, 318, t('สถานี', 'Station')]]
-      .map(([i, x, y, name]) => `<button type="button" class="modtag ${mod === i ? 'on' : ''} ${arriving && i === 2 ? 'reached' : ''}" aria-pressed="${mod === i}" data-act="mod:${i}" style="left:${x}px;top:${y}px"><b class="${i === 1 && full ? 'done' : ''}">${i}</b>${name}</button>`).join('');
+      .map(([i, x, y, name]) => `<button type="button" class="modtag ${mod === i ? 'on' : ''} ${arriving && i === 2 ? 'reached' : ''}" aria-pressed="${mod === i}" data-act="${i === 1 ? 'go:ring' : `mod:${i}`}" data-away="${i === 1 ? 'fade' : 'side'}" style="left:${x}px;top:${y}px"><b class="${i === 1 && full ? 'done' : ''}">${i}</b>${name}</button>`).join('');
     const M = MODULES[mod];
     const say = mod === 1
       ? (full ? t('วงแหวนครบแล้ว! แสงแรกวิ่งไปถึงโมดูล 2 แล้ว เห็นไหม', 'The ring is ready! The first light has reached module 2.') : t('แสงเริ่มจากวงแหวนตรงนี้ ไปดัดลำแรกกัน', 'It all starts at this ring. Let us bend the first beam!'))
       : t('แสงยังมาไม่ถึงตรงนี้ ต้องสร้างวงแหวนก่อนนะ', 'No light here yet. The ring comes first!');
     return `<div class="frame"><div class="stage">${art(o, t('แผนที่ 4 โมดูล จากวงแหวนถึงสถานีทดลอง', 'Map of 4 modules, from ring to station'))}${tags}</div>
-      <div class="modcard card"><div><div class="kicker">${t('โมดูล', 'Module')} ${mod}</div><h2>${L(M.name)}</h2><p>${L(M.text)}</p></div>${mod === 1 ? btn(I.play(28) + `<span>${t('เข้าไปดู', 'Go in')}</span>`, 'go:ring', 'lime big') : `<div class="soon">${t('เร็วๆ นี้', 'Coming soon')}</div>`}</div></div>
+      <div class="modcard card" data-away="down"><div><div class="kicker">${t('โมดูล', 'Module')} ${mod}</div><h2>${L(M.name)}</h2><p>${L(M.text)}</p></div>${mod === 1 ? btn(I.play(28) + `<span>${t('เข้าไปดู', 'Go in')}</span>`, 'go:ring', 'lime big') : `<div class="soon">${t('เร็วๆ นี้', 'Coming soon')}</div>`}</div></div>
       ${head('First Bend to Closed Orbit', t('เส้นทางของแสง', 'The path of light'), 'go:title', t('กลับหน้าแรก', 'Back to title'))}${top(round(I.book(), 'go:book', t('ดูผลที่ยิง', 'See your shots')))}${mascot(say)}`;
   }
 
   function ring(pick) {
     const cx = 580, cy = 432, r = 232;
-    let o = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--track)" stroke-width="60"/>`, nodes = '';
+    let o = `<circle data-hub cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--track)" stroke-width="60"/>`, nodes = '';
     for (const i of range(8, 1)) {
       const a = -90 + (i - 1) * 45, [x, y] = pol(cx, cy, r, a), got = stars()[i] || 0, real = i <= 4;
       if (got) o += `<path d="${arc(cx, cy, r, a - 21.5, a + 21.5)}" fill="none" stroke="var(--line)" stroke-width="66"/><path d="${arc(cx, cy, r, a - 21, a + 21)}" fill="none" stroke="var(--lime)" stroke-width="60"/>`;
       o += `<path d="${arc(cx, cy, r, a - 21, a + 21)}" fill="none" stroke="var(--${got ? 'blue' : 'off'})" stroke-width="${got ? 8 : 4}"${got ? '' : ' stroke-dasharray="8 11"'}/>`;
       if (pick === i) o += `<circle class="halo" cx="${x}" cy="${y}" r="54" fill="none" stroke="var(--blue)" stroke-width="6"/>`;
-      nodes += `<button type="button" class="node ${got ? 'got' : ''} ${real ? '' : 'later'}" aria-pressed="${pick === i}" aria-label="${t('ด่าน', 'Level')} ${i}${real ? `, ${got} ${t('ดาว', 'stars')}` : ''}" data-act="pick:${i}" style="left:${x - 42}px;top:${y - 42}px">${i}</button>`;
-      if (real) nodes += `<div class="nodestars" aria-hidden="true" style="left:${x - 46}px;top:${y + 48}px">${range(3).map((n) => star(n < got, 24)).join('')}</div>`;
+      nodes += `<button type="button" data-in="pop" class="node ${got ? 'got' : ''} ${real ? '' : 'later'}" aria-pressed="${pick === i}" aria-label="${t('ด่าน', 'Level')} ${i}${real ? `, ${got} ${t('ดาว', 'stars')}` : ''}" data-act="pick:${i}" style="left:${x - 42}px;top:${y - 42}px">${i}</button>`;
+      if (real) nodes += `<div class="nodestars" data-in="pop" aria-hidden="true" style="left:${x - 46}px;top:${y + 48}px">${range(3).map((n) => star(n < got, 24)).join('')}</div>`;
     }
     o += `<circle cx="${cx}" cy="${cy}" r="104" fill="var(--card)" stroke="var(--line)" stroke-width="3"/><text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="58" font-weight="700" fill="var(--text)">${done()}/${LEVELS.length}</text><text x="${cx}" y="${cy + 40}" text-anchor="middle" font-size="18" fill="var(--sub)">${t('ด่านที่ผ่านแล้ว', 'levels done')}</text>`;
     const T = LEVEL_TEXT[Math.min(pick, 5)];
@@ -162,7 +164,7 @@ export function createScreens(ctx) {
       : done() ? t(`ติดตั้งแล้ว ${done()} ส่วน ไปต่อกันเลย!`, `${done()} ring part${done() > 1 ? 's' : ''} installed. Keep going!`)
         : t('วงแหวนยังว่างอยู่ เริ่มจากด่าน 1 นะ', 'The ring is empty. Start with level 1!');
     return `<div class="frame"><div class="stage">${art(o, t('วงแหวนเลือกด่าน', 'Level ring'))}${nodes}</div>
-      <div class="pickcard card"><div class="kicker">${t('ด่าน', 'Level')} ${pick}</div><h2>${L(T.name)}</h2><p>${L(T.goal)}</p><div class="learn"><b>${t('จะได้เรียนรู้', 'You will learn')}</b><span>${L(T.learn)}</span></div><div class="grow"></div>${pick <= 4 ? btn(I.play(34) + `<span>${t('เล่นด่านนี้', 'Play')}</span>`, `play:${pick}`, 'lime xl') : `<div class="soon">${t('เร็วๆ นี้', 'Coming soon')}</div>`}</div></div>
+      <div class="pickcard card" data-in="side"><div class="kicker">${t('ด่าน', 'Level')} ${pick}</div><h2>${L(T.name)}</h2><p>${L(T.goal)}</p><div class="learn"><b>${t('จะได้เรียนรู้', 'You will learn')}</b><span>${L(T.learn)}</span></div><div class="grow"></div>${pick <= 4 ? btn(I.play(34) + `<span>${t('เล่นด่านนี้', 'Play')}</span>`, `play:${pick}`, 'lime xl') : `<div class="soon">${t('เร็วๆ นี้', 'Coming soon')}</div>`}</div></div>
       ${head(t('โมดูล 1', 'Module 1'), t('สร้างวงแหวน', 'Build the ring'), 'go:world', t('กลับแผนที่ใหญ่', 'Back to the map'))}${top(round(I.book(), 'go:book', t('ดูผลที่ยิง', 'See your shots')))}${mascot(say)}`;
   }
 
@@ -173,7 +175,7 @@ export function createScreens(ctx) {
       ? `<button type="button" class="tray" id="tray" aria-label="${t('หยิบแม่เหล็ก', 'Take a magnet')}"><span class="chip"><i></i><i></i></span><span><b id="left"></b><small>${t('ลากไปวาง', 'Drag to place')}</small></span><span class="bin" aria-hidden="true">${I.close()}<em class="far">${t('ลากมาลบ', 'Remove here')}</em><em class="near">${t('ปล่อยเลย', 'Let go')}</em></span></button>`
       : '';
     return `<div id="play">
-      <div id="tags" aria-hidden="true"></div><div id="slots">${girders.map((g, i) => `<button type="button" class="slot" data-act="slot:${i}" aria-label="${t('วางแม่เหล็กที่ฐาน', 'Place a magnet on stand')} ${i + 1}">+</button>`).join('')}</div>
+      <div id="slots">${girders.map((g, i) => `<button type="button" class="slot" data-act="slot:${i}" aria-label="${t('วางแม่เหล็กที่ฐาน', 'Place a magnet on stand')} ${i + 1}">+</button>`).join('')}</div>
       <div class="toplevel">${round(I.back(), 'go:ring', t('กลับไปเลือกด่าน', 'Back to levels'))}</div>
       <div class="mission card"><b class="no">${id}</b><div><small>${L(T.name)}</small><h1 id="goal">${L(T.goal)}</h1></div><span class="gev" id="gev"></span></div>${T.stages ? `<ol id="stages">${T.stages.map((s, i) => `<li><b></b>${L(s.name)} <small>${session.level.stages[i].E} GeV</small></li>`).join('')}</ol>` : ''}<div class="slow" id="slow"></div>
       ${top(round(I.book(), 'peekBook', t('ดูผลที่ยิง', 'See your shots')), 'pause')}
