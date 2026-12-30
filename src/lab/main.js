@@ -15,6 +15,7 @@ import { keepShots, loadStore, notebookEntry, saveStore } from './store.js';
 import { COACH, LEVEL_TEXT, STORY } from './text.js';
 import { ANSWERS, STARTERS, coachStep, toolsFor } from './coach.js';
 import { createCoachView } from './coach-view.js';
+import { CRIES, moodOf } from './mood.js';
 import { I } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
@@ -339,10 +340,17 @@ function updatePlay() {
     const p = beam(session.energy).p, B = magnet?.B ?? 0;
     phys.innerHTML = `<b class="formula">ρ = 3.3356 p / |B|</b><dl><dt>p</dt><dd>${p.toFixed(2)} GeV/c</dd><dt>B</dt><dd>${magnet ? `${signed(B, fieldDigits())} T` : '–'}</dd><dt>ρ</dt><dd>${B ? `${bendRadius(p, B).toFixed(2)} m` : '∞'}</dd></dl><p>${t('B แรงขึ้น วงโค้งจึงแคบลง แม่เหล็กเปลี่ยนแค่ทิศ ไม่เปลี่ยนความเร็ว', 'Stronger B, tighter curve. The magnet changes direction, never speed.')}</p>`;
   }
+  // A face for what just happened, and a cry above the words that are there anyway.
+  const mood = moodOf(session, state.edited);
+  $('play').dataset.mood = mood ?? '';
   const say = $('say');
   say.hidden = !settings.guide;
-  const text = sayText();
-  if (say.textContent !== text) say.textContent = text;
+  const text = sayText(), cry = mood && state.hint < 0 && !state.bin ? L(CRIES[mood]) : '';
+  if (say.dataset.said !== `${cry}|${text}`) {
+    say.dataset.said = `${cry}|${text}`;
+    say.textContent = text;
+    if (cry) say.prepend(Object.assign(document.createElement('b'), { className: 'cry', textContent: cry }));
+  }
   const host = $('winhost'), card = phase === 'win' ? 'win' : phase === 'stage' ? 'stage' : '';
   if (host.dataset.card !== card) {
     host.dataset.card = card;

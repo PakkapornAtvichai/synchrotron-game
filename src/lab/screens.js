@@ -5,6 +5,7 @@ import { I, star } from './icons.js';
 import { precisionTier, starsForMetrics } from '../precision-score.js';
 import { bestShot } from './store.js';
 import { mouse, hand, arrow, tip } from './pointers.js';
+import { MOOD_SVG } from './mood.js';
 
 const MASCOT = './creative/saengja-guide.png';
 const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
@@ -75,7 +76,7 @@ export function createScreens(ctx) {
 
   const top = (more = '', menu = 'settings') => `<div class="topright">${more}${btn(t('EN', 'ไทย'), 'lang', 'pill60', t('เปลี่ยนเป็นภาษาอังกฤษ', 'Switch to Thai'))}${round(ctx.dark() ? I.sun() : I.moon(), 'theme', t('สลับโหมดมืดหรือสว่าง', 'Switch dark or light'))}${round(I.gear(), `open:${menu}`, menu === 'pause' ? t('เมนูและตั้งค่า', 'Menu and settings') : t('ตั้งค่า', 'Settings'))}</div>`;
   const head = (small, title, act, aria) => `<div class="head">${round(I.back(), act, aria)}<div><small>${small}</small><h1>${title}</h1></div></div>`;
-  const face = '<span class="disc"></span><span class="crop"><img src="' + MASCOT + '" alt=""><span class="eye"><i></i></span></span>';
+  const face = '<span class="disc"></span><span class="crop"><img src="' + MASCOT + '" alt=""><span class="eye"><i></i></span>' + MOOD_SVG + '</span>';
   const mascot = (text, act = '') => {
     const who = act
       ? `<button type="button" class="mascot" data-act="${act}" aria-label="${t('ขอคำใบ้จากน้องแสงจ้า', 'Ask Nong Saeng Ja for a hint')}">${face}</button>`
@@ -201,10 +202,10 @@ export function createScreens(ctx) {
 
   // The one line of help above the fire button: the lesson's sentence, or a hint.
   function coachLine(text) {
-    return `<span class="face"><img src="${MASCOT}" alt=""></span><p>${t(text.split(' ').map((part) => `<span>${part}</span>`).join(' '), text)}</p><button type="button" class="quiet" data-act="coachSkip">${t('ข้ามการสอน', 'Skip')}</button>`;
+    return `<span class="face"><img src="${MASCOT}" alt="">${MOOD_SVG}</span><p>${t(text.split(' ').map((part) => `<span>${part}</span>`).join(' '), text)}</p><button type="button" class="quiet" data-act="coachSkip">${t('ข้ามการสอน', 'Skip')}</button>`;
   }
   function hintLine(text, { more, answer }) {
-    return `<span class="face"><img src="${MASCOT}" alt=""></span><p>${text}</p>${answer ? btn(t('ตั้งให้เลย', 'Set it for me'), 'solve', 'lime small') : ''}${more ? btn(t('ใบ้อีก', 'More'), 'hint', 'small') : ''}<button type="button" class="quiet" data-act="tipClose" aria-label="${t('ปิดคำใบ้', 'Close the hint')}">${I.close()}</button>`;
+    return `<span class="face thinking"><img src="${MASCOT}" alt="">${MOOD_SVG}</span><p>${text}</p>${answer ? btn(t('ตั้งให้เลย', 'Set it for me'), 'solve', 'lime small') : ''}${more ? btn(t('ใบ้อีก', 'More'), 'hint', 'small') : ''}<button type="button" class="quiet" data-act="tipClose" aria-label="${t('ปิดคำใบ้', 'Close the hint')}">${I.close()}</button>`;
   }
 
   // The ring of the level map in small, with the part that this level adds.
