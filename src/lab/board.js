@@ -35,6 +35,7 @@ export function trailsOf(shots, fresh, shadows = SHADOWS) {
 const RING_FRAME = { minX: -6.2, maxX: 6.2, minZ: -6, maxZ: 8.6 };
 // The table of level 4 as drawn: it ends below the level's name.
 const RING_TABLE = { minX: -7.5, maxX: 7.5, minZ: -6.3, maxZ: 8.9 };
+const TITLE_RADIUS = 6.9; // The round table of the title page, the same size from every side.
 const RING_FRAME_2D = { ...RING_FRAME, maxZ: 10.6 }; // Room for the gun above the fire button.
 // Level 4 shoots from outside the ring, steeply enough to pass clear of the target.
 // The kicker nudges the bunch onto the orbit.
@@ -110,8 +111,13 @@ export class Board {
     this.scene.background = new THREE.Color(palette.bg);
     this.day = { bg: new THREE.Color(palette.bg), grid: new THREE.Color(palette.tableGrid), sun: new THREE.Color('#FFFFFF') };
     this.night = { bg: new THREE.Color(palette.night.bg), grid: new THREE.Color(palette.night.grid), sun: new THREE.Color('#7FA8FF') };
-    if (this.titleRing) this.showTitle(...this.titleRing.args);
-    else if (this.level) {
+    if (this.titleRing) {
+      // New colours only: the ring goes on turning from where it is, and so does its light.
+      const { spin } = this, { lap, emitted, heldFor } = this.fx, photons = [...this.fx.photons];
+      this.showTitle(...this.titleRing.args);
+      this.spin = spin;
+      if (!this.calm) Object.assign(this.fx, { lap, emitted, heldFor, photons });
+    } else if (this.level) {
       // New colours only: the view, a shot in the air and a won beam stay as they are.
       const { won, flight, spin, tilt, pan, zoomBy } = this, { heldFor, emitted, dim } = this.fx;
       this.setLevel(this.level);
@@ -153,7 +159,7 @@ export class Board {
     this.root.add(this.titleRing.group);
     this.syncMagnets(session, true);
     if (this.calm) return;
-    this.fx.begin(shot, { speed: 5, soft: true, solids: this.solids(shot) });
+    this.fx.begin(shot, { speed: 5, soft: true, paint: !this.palette.dark, solids: this.solids(shot) });
     this.fx.hold({ x: 0, z: 0, ring: true, burst: false, forces: false });
   }
 
@@ -564,6 +570,8 @@ export class Board {
       w = Math.max(w, Math.abs((x - cx) * ca - (z - cz) * sa));
       h = Math.max(h, Math.abs(((x - cx) * sa + (z - cz) * ca) * se));
     }
+    // A round table stays one size, in one place, while it turns.
+    if (this.titleRing) { cx = cz = 0; w = TITLE_RADIUS; h = TITLE_RADIUS * se; }
     if (this.close && this.view === '3d' && !this.titleRing) ({ cx, cz, w, h } = this.closeUp(ca, sa, se));
     const zoom = Math.min(freeW / (2 * w), freeH / (2 * h + 0.7)) * this.zoomBy;
     p.zoom += (zoom - p.zoom) * k;

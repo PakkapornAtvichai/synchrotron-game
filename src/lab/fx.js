@@ -99,13 +99,14 @@ export class Fx {
       geometry.setAttribute(name, new THREE.BufferAttribute(new Float32Array(MAX_DOTS * size), size).setUsage(THREE.DynamicDrawUsage));
     }
     this.dots = new THREE.Points(geometry, new THREE.ShaderMaterial({
-      ...ADD, vertexColors: true, uniforms: { dot: { value: softDot() }, pixels: { value: 1 } },
+      ...ADD, vertexColors: true, uniforms: { dot: { value: softDot() }, pixels: { value: 1 }, paint: { value: 0 } },
       vertexShader: `attribute float size; uniform float pixels; varying vec3 tint;
         void main() { tint = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * pixels; }`,
-      fragmentShader: `uniform sampler2D dot; varying vec3 tint;
+      fragmentShader: `uniform sampler2D dot; uniform float paint; varying vec3 tint;
         void main() {
           float a = texture2D(dot, gl_PointCoord).a;
-          gl_FragColor = vec4(tint * a + vec3(1.0) * pow(a, 5.0) * max(tint.r, tint.b) * 0.8, a);
+          gl_FragColor = paint > 0.5 ? vec4(tint * a, a * max(tint.r, max(tint.g, tint.b)))
+            : vec4(tint * a + vec3(1.0) * pow(a, 5.0) * max(tint.r, tint.b) * 0.8, a);
         }`,
     }));
     this.dots.frustumCulled = false;
@@ -148,8 +149,9 @@ export class Fx {
     for (const l of [...this.beam, ...this.injection]) l.visible = false;
   }
 
-  begin(shot, { path = null, speed, soft = false, solids = [] }) {
+  begin(shot, { path = null, speed, soft = false, paint = false, solids = [] }) {
     this.clear();
+    this.setPaint(paint);
     this.solids = solids;
     this.shot = shot;
     this.soft = soft; // The title page: a lighter beam, fewer photons, no table light.
@@ -172,6 +174,15 @@ export class Fx {
       for (let i = 0; i <= 24; i++) xyz.push(...this.onPath(i / 24));
       this.setGeometry(this.injection, xyz);
     }
+  }
+
+  // Added light turns white on a pale floor, so there the beam is painted over it.
+  setPaint(paint) {
+    for (const l of this.beam) l.material.blending = paint ? THREE.NormalBlending : THREE.AdditiveBlending;
+    const { material } = this.dots;
+    if (material.premultipliedAlpha === paint) return;
+    Object.assign(material, { blending: paint ? THREE.NormalBlending : THREE.AdditiveBlending, premultipliedAlpha: paint, needsUpdate: true });
+    material.uniforms.paint.value = paint ? 1 : 0;
   }
 
   setGeometry(layers, xyz) {

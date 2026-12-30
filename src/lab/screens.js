@@ -85,9 +85,10 @@ export function createScreens(ctx) {
 
   function title() {
     const going = done() ? LEVELS.find((l) => !stars()[l.id])?.id : 0; // The next level for a player who comes back.
+    const finished = done() >= LEVELS.length; // Nothing left to start: the map is the way on.
     return `<div class="frame">
       <div class="titlebox"><div class="kicker">STCL · SYNCHROTRON</div><h1>First Bend to<br>Closed Orbit</h1><p>${t('ดัดลำอิเล็กตรอน แล้วพาแสงไปห้องทดลอง', 'Bend the beam, bring light to the lab')}</p>
-      <div class="stack">${going ? btn(I.play(34) + `<span>${t(`เล่นต่อ ด่าน ${going}`, `Continue level ${going}`)}</span>`, `play:${going}`, 'lime xl') + btn(t('ดูแผนที่', 'See the map'), 'start') : btn(I.play(34) + `<span>${t('เริ่มเล่น', 'Start')}</span>`, 'start', 'lime xl')}${btn(t('วิธีเล่น', 'How to play'), 'open:help')}${ctx.progress.seenStory ? btn(I.film() + `<span>${t('ดูคัตซีนอีกครั้ง', 'Watch the intro again')}</span>`, 'go:story') : ''}${btn(t('เกี่ยวกับเกม', 'About'), 'open:about')}</div></div></div>
+      <div class="stack">${going ? btn(I.play(34) + `<span>${t(`เล่นต่อ ด่าน ${going}`, `Continue level ${going}`)}</span>`, `play:${going}`, 'lime xl') + btn(t('ดูแผนที่', 'See the map'), 'start') : btn(I.play(34) + `<span>${finished ? t('ดูแผนที่', 'See the map') : t('เริ่มเล่น', 'Start')}</span>`, 'start', 'lime xl')}${btn(t('วิธีเล่น', 'How to play'), 'open:help')}${ctx.progress.seenStory ? btn(I.film() + `<span>${t('ดูคัตซีนอีกครั้ง', 'Watch the intro again')}</span>`, 'go:story') : ''}${btn(t('เกี่ยวกับเกม', 'About'), 'open:about')}</div></div></div>
       ${top()}${mascot(t('สวัสดี เราแสงจ้า จะพาไปดูว่าแสงซินโครตรอนมาจากไหน', 'Hi, I am Saeng Ja! Let me show you where synchrotron light comes from.'))}`;
   }
 

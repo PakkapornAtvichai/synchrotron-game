@@ -389,3 +389,6 @@ g.pop { transform-box: fill-box; transform-origin: center; animation: pop .5s bo
 .ringpart .got { stroke: #8FA000; }
 .ringpart .new { stroke: var(--lime); animation: pop .5s .4s both; transform-origin: center; }
 :root[data-calm="yes"] .ringpart .new { animation: none; }
+
+/* Whatever floats over the board (the lesson line, its mouse or finger) stays under a dialog. */
+#screen { isolation: isolate; }
